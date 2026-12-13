@@ -17,11 +17,11 @@ only the answer.
 - **Result trimming** — a large shell, git, grep or directory result is
   replaced by a short selection plus a `ctx_search` handle; the full text
   stays in the index.
-- **Routing enforcement** — a `preToolCall` hook denies `curl`/`wget`,
-  inline HTTP, and unbounded reads of large files.
-- **Session continuity** — `chatStart`, `preRequest`, `postToolCall`,
-  `preCompact` and `postCompact` hooks journal prompts, decisions, edits,
-  commands and errors, and restore a resume snapshot after compaction.
+- **Routing enforcement** — the plugin denies `curl`/`wget`, inline HTTP,
+  and unbounded reads of large files.
+- **Session continuity** — the plugin journals prompts, decisions, edits,
+  commands and errors as the chat goes, and restores a resume snapshot
+  after a compaction.
   See also [Limitation #1](#1-_metasessionid-is-version-gated)
 
 ## Prerequisites
@@ -285,8 +285,8 @@ resolve to the same worktree.
 - Set `CONTEXT_MODE_ECA_SESSION_ID=on|off` to force whether the adapter
   treats ECA as forwarding `_meta.sessionId` (testing, see
   [limitation #1](#1-_metasessionid-is-version-gated)).
-- If hooks do nothing, check that `context-mode` is on `PATH` — the
-  plugin no-ops silently when it is not installed.
+- If nothing happens — no deny, no trim — check that `context-mode` is on
+  `PATH`: the plugin no-ops silently when it is not installed.
 
 ## ECA version and `_meta.sessionId`
 
