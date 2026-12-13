@@ -71,9 +71,9 @@ print(f"records: {len(rows)}")
 
 ## BLOCKED — do NOT use
 
-### curl / wget — FORBIDDEN (hook-enforced)
+### curl / wget — FORBIDDEN (plugin-enforced)
 
-`curl`/`wget` in `eca__shell_command` is denied by the plugin's hook. Use
+`curl`/`wget` in `eca__shell_command` is denied by the plugin. Use
 `context-mode__ctx_index(url, source)` + `context-mode__ctx_search`, or
 fetch inside `context-mode__ctx_execute(language: "javascript")`.
 
@@ -95,10 +95,10 @@ text stays in the index.
 
 | Tool | Use it for |
 |------|------------|
-| `context-mode__ctx_execute(language, code, file?)` | Run code; only printed output returns |
+| `context-mode__ctx_execute(language, code, file?, intent?)` | Run code; only printed output returns. `intent` returns matching sections of a large output |
 | `context-mode__ctx_batch(commands, queries)` | Many commands + their questions, one call |
 | `context-mode__ctx_index(path?, url?, source?)` | Index a file, folder or URL |
-| `context-mode__ctx_search(queries, source?, scope?, sort?)` | BM25 over everything indexed |
+| `context-mode__ctx_search(queries, source?, scope?, sort?, after?)` | BM25 over everything indexed; `after` pages a `timeline` |
 | `context-mode__ctx_resume(session?, seq?)` | Session state after resume/compaction |
 | `context-mode__ctx_stats()` | Context savings so far |
 | `context-mode__ctx_doctor()` | Diagnose the install |
@@ -119,6 +119,9 @@ the chat id as `_meta.sessionId` (ECA 0.171.1 and later do). If
 | Data analysis, CSV, stats | `python` |
 | Shell commands with pipes | `shell` |
 | File pattern matching | `shell` |
+
+`typescript` and `powershell` work too, and so does any other runtime on
+`PATH`.
 
 ## Search strategy
 
@@ -164,7 +167,7 @@ Write artifacts to FILES — never inline. Return: file path + 1-line descriptio
 
 ## Session Continuity
 
-The plugin's hooks journal prompts, decisions, file edits, commands and
+The plugin journals prompts, decisions, file edits, commands and
 errors per session. After a resume or a compaction, prefer `ctx_resume`
 before asking; if it reports no rows for this session, use
 `ctx_search(sort: "timeline")`.

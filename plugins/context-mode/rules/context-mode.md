@@ -4,7 +4,7 @@ context-mode MCP tools are available as `context-mode__ctx_*`. They keep
 large tool output out of ECA's context window: the work happens in a
 sandbox or an FTS5 index, and only the derived answer comes back.
 
-Hooks enforce the hard cases (see below); these rules cover the rest.
+The plugin enforces the hard cases (see below); these rules cover the rest.
 
 ## Think in Code — MANDATORY
 
@@ -19,9 +19,9 @@ not compute it.
 
 ## BLOCKED — do NOT use
 
-### curl / wget — FORBIDDEN (hook-enforced)
+### curl / wget — FORBIDDEN (plugin-enforced)
 
-`curl`/`wget` in `eca__shell_command` is denied by the plugin's hook.
+`curl`/`wget` in `eca__shell_command` is denied by the plugin.
 Use `context-mode__ctx_index(url, source)` and then
 `context-mode__ctx_search(queries)`, or fetch inside
 `context-mode__ctx_execute(language: "javascript", code: ...)`.
@@ -80,7 +80,7 @@ Large searches →
 
 ## Session Continuity
 
-The plugin's hooks journal prompts, decisions, edits, commands and errors
+The plugin journals prompts, decisions, edits, commands and errors
 per session. On resume or after compaction, prefer `ctx_resume` before
 asking; if it reports no rows for this session, use
 `ctx_search(sort: "timeline")`.
