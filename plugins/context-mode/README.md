@@ -70,6 +70,51 @@ a blocked or failed tool call.
 `hooks/ctx-server.sh` starts the MCP server, choosing `server.mjs
 --agent claude-code` on v2 and `start.mjs` on v1.
 
+## ECA modules (0.172.0 and later)
+
+The same integration also ships as an ECA
+[module](https://eca.dev/config/modules/), `modules/context_mode.clj`. ECA
+runs it instead of the hooks:
+
+| | ECA 0.172.0+ | older ECA |
+|---|---|---|
+| What runs the events | the module | the six hooks |
+| The hooks | dropped from the config while the module is active | run as before |
+| `bash` | not needed, so it works on Windows (`node` still is) | needed |
+
+The module runs the same `hooks/ctx-eca-adapter.mjs` through `node`, so
+there is one translation layer, not two. If the module is disabled or
+fails to load, the hooks come back: `/modules` shows whether it is active,
+and `"modules": {"eca-plugins/context-mode": {"enabled": false}}` turns it
+off.
+
+Its settings live under one `contextMode` key, at the root of ECA's
+config:
+
+```javascript
+{
+  "contextMode": {
+    "readPolicy": "trim",
+    "sessionId": "on",
+    "root": "/path/to/context-mode",
+    "debug": false
+  }
+}
+```
+
+| Key | Default | What it does |
+|-----|---------|--------------|
+| `readPolicy` | unset | `"noreplace"`, `"trim"` or `"off"`, like the hook's `CONTEXT_MODE_ECA_READ_POLICY`. Unset keeps the settings files in charge. |
+| `sessionId` | `"on"` | Whether ECA forwards the chat id as `_meta.sessionId`, which every ECA with modules does. `"auto"` hands the decision back to the adapter, `"off"` rewrites context-mode's `ctx_resume` hint to a worktree search. |
+| `root` | unset | The context-mode package root, when it is not on `PATH`. |
+| `debug` | `false` | Log the adapter's diagnostics to ECA's log. |
+
+A module cannot read environment variables, so the hook-only knobs
+(`CONTEXT_MODE_ROOT`, `CONTEXT_MODE_ECA_READ_POLICY`,
+`CONTEXT_MODE_ECA_SESSION_ID`, `CONTEXT_MODE_ECA_DEBUG`) have these config
+keys instead. `sessionId: "auto"` is the way back to the environment
+variable, since it leaves the decision to the adapter.
+
 ## Usage
 
 Once installed, context-mode works automatically. The routing rules guide the agent toward sandbox tools for any operation that produces large output.
