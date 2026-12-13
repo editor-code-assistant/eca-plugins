@@ -149,13 +149,27 @@
                                {:hook_type "preRequest"
                                 :prompt (:prompt event)}))))
 
+(defn- tool-and-server
+  "The tool name and server as ECA's hook payload carries them: the bare
+   name (`shell_command`, not `eca__shell_command`) and its server. The
+   adapter maps that name to the Claude tool, and its read guard keys on
+   `read_file`, so the full name would slip past both."
+  [event]
+  (let [full (str (:tool event))
+        server (:server event)
+        prefix (when (string? server) (str server "__"))]
+    {:tool_name (if (and prefix (string/starts-with? full prefix))
+                  (subs full (count prefix))
+                  full)
+     :server server}))
+
 (defn- before-call
   "`preToolCall`: the routing guard, and context-mode's own decisions."
   [ctx event]
   (changes (run-adapter ctx "pretoolcall"
                         (merge (base-payload ctx)
+                               (tool-and-server event)
                                {:hook_type "preToolCall"
-                                :tool_name (:tool event)
                                 :tool_input (:arguments event)
                                 :tool_call_id (:tool-call-id event)
                                 :approval (some-> (:approval event) name)}))))
@@ -179,8 +193,8 @@
   [ctx event]
   (changes (run-adapter ctx "posttoolcall"
                         (merge (base-payload ctx)
+                               (tool-and-server event)
                                {:hook_type "postToolCall"
-                                :tool_name (:tool event)
                                 :tool_input (:arguments event)
                                 :tool_response (result-text (:result event))
                                 :error (:error? event)
