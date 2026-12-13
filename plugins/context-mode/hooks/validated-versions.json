@@ -12,6 +12,6 @@
     "it the adapter leaves v2's ctx_resume hint alone; below it the hint",
     "is rewritten to ctx_search(sort: \"timeline\")."
   ],
-  "validated": ["1.0", "2.1"],
+  "validated": ["1.0", "2.1", "2.2"],
   "ecaSessionIdSince": "0.171.1"
 }
