@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "primitive-worker-docs": {
+      "url": "https://primitivesystems.dev/mcp",
+      "headers": { "DNT": "1" },
+      "disabled": true
+    }
+  }
+}
