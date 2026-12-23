@@ -178,6 +178,15 @@
       "tags": ["web", "css", "javascript", "browser", "skill"],
       "author": "Google Chrome",
       "icon": "🌐"
+    },
+    {
+      "name": "worker-deadlines",
+      "description": "Check batch deadlines locally and optionally estimate retry costs with the Primitive Systems MCP server.",
+      "source": "plugins/worker-deadlines",
+      "category": "Development",
+      "tags": ["background-jobs", "scheduling", "capacity", "mcp"],
+      "author": "primitivesystemsdev",
+      "icon": "⏱️"
     }
   ]
 }
